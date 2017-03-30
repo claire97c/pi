@@ -28,19 +28,25 @@
 #include <graphene/chain/protocol/types.hpp>
 
 namespace graphene { namespace chain {
+   /**
+    * @ingroup operations
+    * @brief Generate an incentive
+    *
+    * This operation is used to generate an incentive
+    * for a specified construction capital for an account
+    */    
     struct incentive_operation : public base_operation {
         struct fee_parameters_type {uint64_t fee = 0; };
         
         incentive_operation() {}
-        incentive_operation(account_id_type acc_id, asset a) 
-            : account_id(acc_id), amount(a) {
-        }
-        account_id_type account_id;
-        asset amount;
+
+        share_type amount;
         asset fee;
+        construction_capital_id_type ccid;
+        uint8_t reason;
 
         account_id_type fee_payer() const {
-            return account_id;
+            return GRAPHENE_TEMP_ACCOUNT;
         }
 
         void validate() const;
@@ -52,4 +58,4 @@ namespace graphene { namespace chain {
 
 FC_REFLECT( graphene::chain::incentive_operation::fee_parameters_type, (fee) )
 
-FC_REFLECT( graphene::chain::incentive_operation, (account_id)(amount) )
+FC_REFLECT( graphene::chain::incentive_operation, (amount)(fee)(ccid)(reason) )
