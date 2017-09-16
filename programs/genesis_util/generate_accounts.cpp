@@ -38,6 +38,7 @@
 #include <iostream>
 #include <string>
 #include <random>
+#include <fstream>
 
 using namespace graphene::chain;
 using namespace graphene::utilities;
@@ -87,25 +88,76 @@ std::string rand_seed() {
 
 int main(int argc, char *argv[]) {
     
-    int acc_cnt = 1;
-    if (argc > 1) {
-        acc_cnt = std::stoi(argv[1]);
-    }
+    //int acc_cnt = 1;
+    //if (argc > 1) {
+    //    acc_cnt = std::stoi(argv[1]);
+    //}
     
-    for (int i = 0; i < acc_cnt; i++) {
+    //for (int i = 0; i < acc_cnt; i++) {
         auto seed = rand_seed();
         auto name = rand_name();
         auto key = fc::ecc::private_key::regenerate(fc::sha256::hash(seed));
         auto pub_key = key.get_public_key();
         auto bts_pub_key = public_key_type(pub_key);
-        
+
         std::cout << key_to_wif(key)
             << "\t" << std::string(bts_pub_key)
             << "\t" << std::string(address(pub_key))
             << "\t" << seed
             << "\t" << name
             << std::endl;
-    }
+
+		std::string public_path = "public_key";
+		std::string private_path = "private_key";
+		std::string suffix = ".txt";
+		int i = 0;
+		while (1)
+		{
+			std::ofstream pub_file;
+			std::ofstream pri_file;
+			if (i == 0)
+			{
+				pub_file.open(public_path + suffix, std::ios::_Nocreate);
+				pri_file.open(private_path + suffix, std::ios::_Nocreate);
+			}
+			else
+			{
+				pub_file.open(public_path + "_" + std::to_string(i) + suffix, std::ios::_Nocreate);
+				pri_file.open(private_path + "_" + std::to_string(i) + suffix, std::ios::_Nocreate);
+			}
+			
+			if (!pub_file.is_open() && !pri_file.is_open())
+			{
+				break;
+			}
+			i++;
+		}
+
+		std::ofstream pub_file;
+		std::ofstream pri_file;
+		if (i == 0)
+		{
+			pub_file.open(public_path + suffix, std::ios::out);
+			pri_file.open(private_path + suffix, std::ios::out);
+		}
+		else
+		{
+			pub_file.open(public_path + "_" + std::to_string(i) + suffix, std::ios::out);
+			pri_file.open(private_path + "_" + std::to_string(i) + suffix, std::ios::out);
+		}
+		if (pub_file.is_open())
+		{
+			pub_file << std::string(name) << "\n";
+			pub_file << std::string(bts_pub_key);
+			pub_file.close();
+		}
+		if (pri_file.is_open())
+		{
+			pri_file << std::string(name) << "\n";
+			pri_file << key_to_wif(key);
+			pri_file.close();
+		}
+    //}
     
     return 0;
 }
