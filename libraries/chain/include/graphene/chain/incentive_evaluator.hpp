@@ -38,7 +38,7 @@ namespace graphene { namespace chain {
 
 //        virtual void pay_fee() override;
 
-    };
+    };    
 }} // graphene::chain
 
 
